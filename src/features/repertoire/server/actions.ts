@@ -19,8 +19,27 @@ import {
 import { regenerateWeek } from "@/features/planner/server/plan-service";
 import { getContext, type AppContext } from "@/features/profile/server/profile";
 import { genreColumns } from "../domain/catalog-search";
+import { normalizeGrid } from "../domain/grids";
+import { createsCycle } from "../domain/path";
 import { splitMeasures } from "../domain/passages";
 import { removeScore, scorePath, SCORES_BUCKET } from "./pdf";
+
+/**
+ * Pièce précédente choisie : elle doit appartenir à l'utilisateur (RLS + clé composite)
+ * et ne pas créer de boucle. Renvoie un message d'erreur, ou null si tout va bien.
+ */
+async function checkFollows(ctx: AppContext, pieceId: string | null, followsId: string | undefined): Promise<string | null> {
+  if (!followsId) return null;
+  if (pieceId === followsId) return "Une pièce ne peut pas venir après elle-même.";
+  const { data, error } = await ctx.supabase.from("user_repertoire").select("id, follows_id");
+  if (error) return "Le morceau n'a pas pu être enregistré. Réessaie.";
+  const parentOf = new Map(data.map((p) => [p.id, p.follows_id]));
+  if (!parentOf.has(followsId)) return "Pièce précédente introuvable.";
+  if (pieceId && createsCycle(pieceId, followsId, parentOf)) {
+    return "Ce choix ferait une boucle : cette pièce prépare déjà celle que tu as choisie.";
+  }
+  return null;
+}
 
 /** Les pièces en cours ont changé : on réajuste les jours à venir, sans toucher au manuel. */
 async function replan(ctx: AppContext): Promise<void> {
@@ -36,6 +55,8 @@ export async function createPiece(_prev: ActionState, formData: FormData): Promi
   if (!parsed.success) return fail(firstError(parsed.error));
   const ctx = await getContext();
   const p = parsed.data;
+  const followsError = await checkFollows(ctx, null, p.followsId);
+  if (followsError) return fail(followsError);
   const created = await ctx.supabase
     .from("user_repertoire")
     .insert({
@@ -47,6 +68,8 @@ export async function createPiece(_prev: ActionState, formData: FormData): Promi
       level: p.level ?? null,
       current_step: p.currentStep,
       notes: p.notes,
+      chord_grid: normalizeGrid(p.chordGrid),
+      follows_id: p.followsId ?? null,
       source_url: p.sourceUrl ?? null,
     })
     .select("id")
@@ -94,6 +117,8 @@ export async function updatePiece(_prev: ActionState, formData: FormData): Promi
   if (!parsed.success) return fail(firstError(parsed.error));
   const ctx = await getContext();
   const p = parsed.data;
+  const followsError = await checkFollows(ctx, p.id, p.followsId);
+  if (followsError) return fail(followsError);
   const updated = await ctx.supabase
     .from("user_repertoire")
     .update({
@@ -103,6 +128,8 @@ export async function updatePiece(_prev: ActionState, formData: FormData): Promi
       level: p.level ?? null,
       current_step: p.currentStep,
       notes: p.notes,
+      chord_grid: normalizeGrid(p.chordGrid),
+      follows_id: p.followsId ?? null,
       source_url: p.sourceUrl ?? null,
       updated_at: new Date().toISOString(),
     })

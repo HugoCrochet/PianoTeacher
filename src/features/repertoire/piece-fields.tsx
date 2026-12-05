@@ -11,6 +11,14 @@ export interface PieceValues {
   currentStep: string;
   notes: string;
   sourceUrl: string | null;
+  chordGrid: string | null;
+  followsId: string | null;
+}
+
+/** Morceau proposé dans « Vient après ». */
+export interface PieceOption {
+  id: string;
+  title: string;
 }
 
 const scale = [1, 2, 3, 4, 5];
@@ -19,7 +27,16 @@ const scale = [1, 2, 3, 4, 5];
  * Champs communs à l'ajout et à la modification d'un morceau.
  * Le statut n'est demandé qu'à l'ajout : ensuite il se change d'un geste en haut de la fiche.
  */
-export function PieceFields({ values, withStatus = false }: { values?: Partial<PieceValues>; withStatus?: boolean }) {
+export function PieceFields({
+  values,
+  withStatus = false,
+  pieceOptions,
+}: {
+  values?: Partial<PieceValues>;
+  withStatus?: boolean;
+  /** Autres morceaux, pour choisir celui qui vient avant (fiche seulement). */
+  pieceOptions?: readonly PieceOption[];
+}) {
   return (
     <div className="grid max-w-[760px] gap-4 md:grid-cols-2">
       <div className="md:col-span-2">
@@ -80,6 +97,33 @@ export function PieceFields({ values, withStatus = false }: { values?: Partial<P
           />
         </div>
       )}
+      {pieceOptions ? (
+        <div className="md:col-span-2">
+          <Label htmlFor="followsId">Vient après (optionnel)</Label>
+          <Select id="followsId" name="followsId" defaultValue={values?.followsId ?? ""}>
+            <option value="">Aucune pièce en particulier</option>
+            {pieceOptions.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.title}
+              </option>
+            ))}
+          </Select>
+          <p className="mt-1.5 text-[15px] text-ink-2">
+            Ce morceau sera conseillé une fois l’autre terminé.
+          </p>
+        </div>
+      ) : null}
+      <div className="md:col-span-2">
+        <Label htmlFor="chordGrid">Grille d’accords (optionnel)</Label>
+        <Input
+          id="chordGrid"
+          name="chordGrid"
+          maxLength={300}
+          placeholder="Ré m | Fa | Sol m | La"
+          defaultValue={values?.chordGrid ?? ""}
+        />
+        <p className="mt-1.5 text-[15px] text-ink-2">Une mesure entre chaque « | ». Utile pour le jazz, le tango et le cubain.</p>
+      </div>
       <div className="md:col-span-2">
         <Label htmlFor="sourceUrl">Lien (partition en ligne, vidéo…)</Label>
         <Input id="sourceUrl" name="sourceUrl" type="url" placeholder="https://…" defaultValue={values?.sourceUrl ?? ""} />

@@ -3,6 +3,7 @@ import type { IsoDate } from "@/lib/dates";
 import type { Domain } from "@/lib/domain/domains";
 import { effectiveKey } from "@/lib/domain/keys";
 import type { ServerClient } from "@/lib/supabase/server";
+import { genreOf, type Genre } from "@/features/repertoire/domain/catalog-search";
 import { improvisationPrompt, type ImprovisationPrompt } from "../domain/improvisation";
 
 export interface TaskView {
@@ -26,6 +27,8 @@ export interface TaskView {
   pieceId: string | null;
   /** Le morceau a une partition PDF. */
   hasScore: boolean;
+  /** Grille d'accords du morceau et son genre (méthode de travail), sinon null. */
+  grid: { text: string; genre: Genre } | null;
   /** Tonalité imposée par le planner (exercice transposable), sinon celle de l'exercice. */
   keySignature: string | null;
   passageLabel: string | null;
@@ -37,7 +40,7 @@ const TASK_COLUMNS = `
   id, task_date, position, domain, planned_minutes, target_bpm, reason, status, is_user_modified,
   exercise_id, user_repertoire_id, key_signature,
   exercise:exercises ( slug, title, level, objective, instructions, key_signature, key_mode ),
-  piece:user_repertoire ( id, title, composer, current_step, pdf_asset_id ),
+  piece:user_repertoire ( id, title, composer, current_step, pdf_asset_id, chord_grid, style, period ),
   passage:piece_passages ( label )
 ` as const;
 
@@ -86,6 +89,7 @@ export async function getTasks(supabase: ServerClient, from: IsoDate, to: IsoDat
       exerciseLevel: t.exercise?.level ?? null,
       pieceId: t.user_repertoire_id,
       hasScore: Boolean(t.piece?.pdf_asset_id),
+      grid: t.piece?.chord_grid ? { text: t.piece.chord_grid, genre: genreOf(t.piece.style, t.piece.period) } : null,
       keySignature: key,
       passageLabel: passage,
       improvisation,

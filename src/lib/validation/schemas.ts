@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { EXERCISE_DOMAINS } from "@/lib/domain/domains";
 import { GENRES } from "@/features/repertoire/domain/catalog-search";
+import { GRID_MAX_LENGTH } from "@/features/repertoire/domain/grids";
 import { isIsoDate } from "@/lib/dates";
 
 /** Champ de formulaire vide → undefined. */
@@ -39,6 +40,8 @@ const pieceFields = {
   level: optionalInt(1, 5),
   currentStep: text(200).default(""),
   notes: text(4000).default(""),
+  chordGrid: text(GRID_MAX_LENGTH).default(""),
+  followsId: z.preprocess(emptyToUndefined, z.uuid("Pièce précédente inconnue.").optional()),
   sourceUrl: z.preprocess(
     emptyToUndefined,
     z.url("Lien invalide.").max(500).refine((u) => /^https?:\/\//.test(u), "Le lien doit commencer par http(s)://").optional(),

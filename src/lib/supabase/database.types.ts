@@ -271,14 +271,14 @@ isOneToOne: false
                   ]
                 },"user_repertoire": {
                   Row: {
-                    "catalog_id": string | null,"composer": string,"created_at": string,"current_step": string,"felt_difficulty": number | null,"id": string,"level": number | null,"notes": string,"pdf_asset_id": string | null,"period": string | null,"source_url": string | null,"status": string,"style": string,"tier": string,"title": string,"updated_at": string,"user_id": string
+                    "catalog_id": string | null,"chord_grid": string | null,"composer": string,"created_at": string,"current_step": string,"felt_difficulty": number | null,"follows_id": string | null,"id": string,"level": number | null,"notes": string,"pdf_asset_id": string | null,"period": string | null,"source_url": string | null,"status": string,"style": string,"tier": string,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "catalog_id"?: string | null,"composer"?: string,"created_at"?: string,"current_step"?: string,"felt_difficulty"?: number | null,"id"?: string,"level"?: number | null,"notes"?: string,"pdf_asset_id"?: string | null,"period"?: string | null,"source_url"?: string | null,"status"?: string,"style"?: string,"tier"?: string,"title": string,"updated_at"?: string,"user_id": string
+                    "catalog_id"?: string | null,"chord_grid"?: string | null,"composer"?: string,"created_at"?: string,"current_step"?: string,"felt_difficulty"?: number | null,"follows_id"?: string | null,"id"?: string,"level"?: number | null,"notes"?: string,"pdf_asset_id"?: string | null,"period"?: string | null,"source_url"?: string | null,"status"?: string,"style"?: string,"tier"?: string,"title": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "catalog_id"?: string | null,"composer"?: string,"created_at"?: string,"current_step"?: string,"felt_difficulty"?: number | null,"id"?: string,"level"?: number | null,"notes"?: string,"pdf_asset_id"?: string | null,"period"?: string | null,"source_url"?: string | null,"status"?: string,"style"?: string,"tier"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "catalog_id"?: string | null,"chord_grid"?: string | null,"composer"?: string,"created_at"?: string,"current_step"?: string,"felt_difficulty"?: number | null,"follows_id"?: string | null,"id"?: string,"level"?: number | null,"notes"?: string,"pdf_asset_id"?: string | null,"period"?: string | null,"source_url"?: string | null,"status"?: string,"style"?: string,"tier"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

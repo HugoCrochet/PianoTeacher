@@ -14,6 +14,8 @@ import { getContext } from "@/features/profile/server/profile";
 import { PdfUpload } from "@/features/repertoire/pdf-upload";
 import { PieceInfo } from "@/features/repertoire/piece-info";
 import { PieceFields } from "@/features/repertoire/piece-fields";
+import { GridCard } from "@/features/repertoire/grid-card";
+import { followersOf } from "@/features/repertoire/domain/path";
 import { Input, Label } from "@/components/ui/field";
 import {
   PASSAGE_STATUS_LABEL,
@@ -44,7 +46,7 @@ export default async function PiecePage({ params, searchParams }: PageProps<"/re
     .eq("id", id)
     .maybeSingle();
   if (!piece) notFound();
-  const [logs, passages, passageLogs] = await Promise.all([
+  const [logs, passages, passageLogs, others] = await Promise.all([
     supabase
       .from("practice_logs")
       .select("id, practice_date, bpm, result, passage:piece_passages ( label )")
@@ -58,8 +60,15 @@ export default async function PiecePage({ params, searchParams }: PageProps<"/re
       .eq("user_repertoire_id", piece.id)
       .not("passage_id", "is", null)
       .order("practiced_at", { ascending: true }),
+    supabase.from("user_repertoire").select("id, title, status, follows_id").neq("id", piece.id).order("title"),
   ]);
   if (passages.error || passageLogs.error) throw new Error("Chargement des passages impossible.");
+  if (others.error) throw new Error("Chargement du répertoire impossible.");
+  const previous = others.data.find((p) => p.id === piece.follows_id) ?? null;
+  const next = followersOf(
+    piece.id,
+    others.data.map((p) => ({ id: p.id, title: p.title, level: null, genre: "other" as const, status: p.status as PieceStatus, followsId: p.follows_id })),
+  );
   const logsByPassage = new Map<string, PassageLog[]>();
   for (const l of passageLogs.data) {
     const entry: PassageLog = { passageId: l.passage_id, date: l.practice_date, result: l.result as PassageLog["result"], bpm: l.bpm };
@@ -122,11 +131,48 @@ export default async function PiecePage({ params, searchParams }: PageProps<"/re
         </p>
       </form>
 
+      {previous || next.length > 0 ? (
+        <ul className="mt-5 max-w-[760px] space-y-1 text-[17px]">
+          {previous ? (
+            <li>
+              <span className="text-ink-2">Vient après : </span>
+              <Link href={`/repertoire/${previous.id}`} className="underline underline-offset-4">
+                {previous.title}
+              </Link>
+              <span className="text-ink-2">
+                {" "}
+                ({previous.status === "completed" ? "terminé, à toi de jouer" : PIECE_STATUS_LABEL[previous.status as PieceStatus].toLowerCase()})
+              </span>
+            </li>
+          ) : null}
+          {next.length > 0 ? (
+            <li>
+              <span className="text-ink-2">Prépare : </span>
+              {next.map((n, i) => (
+                <span key={n.id}>
+                  {i > 0 ? ", " : ""}
+                  <Link href={`/repertoire/${n.id}`} className="underline underline-offset-4">
+                    {n.title}
+                  </Link>
+                </span>
+              ))}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+
       {piece.notes ? (
         <p className="mt-5 max-w-[760px] text-[17px] whitespace-pre-line">
           <span className="text-ink-2">Notes : </span>
           {piece.notes}
         </p>
+      ) : null}
+
+      {piece.chord_grid ? (
+        <>
+          <SectionTitle>Grille</SectionTitle>
+          <GridCard grid={piece.chord_grid} genre={genre} />
+        </>
       ) : null}
 
       <div id="partition" className="scroll-mt-6">
@@ -296,7 +342,10 @@ export default async function PiecePage({ params, searchParams }: PageProps<"/re
                 currentStep: piece.current_step,
                 notes: piece.notes,
                 sourceUrl: piece.source_url,
+                chordGrid: piece.chord_grid,
+                followsId: piece.follows_id,
               }}
+              pieceOptions={others.data}
             />
             <SubmitButton className="mt-7" pendingLabel="Enregistrement…">
               Enregistrer

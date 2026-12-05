@@ -9,6 +9,7 @@ import { loadKeyStatuses } from "@/features/curriculum/server/keys";
 import { ImprovDraw } from "@/features/practice/improv-draw";
 import { SessionDesk } from "@/features/practice/session-desk";
 import { SessionScore } from "@/features/practice/session-score";
+import { GridCard } from "@/features/repertoire/grid-card";
 import { SessionStage } from "@/features/practice/session-stage";
 import { finishSession, skipTask } from "@/features/practice/server/actions";
 import { getLogs, getTasks } from "@/features/practice/server/queries";
@@ -78,6 +79,12 @@ export default async function SessionPage() {
           ) : null}
           <p>{current.instructions}</p>
           {current.hasScore && current.pieceId ? <SessionScore pieceId={current.pieceId} title={current.title} /> : null}
+          {current.grid ? (
+            <div className="mt-5">
+              <p className="mb-2 text-[19px] font-bold">Grille</p>
+              <GridCard grid={current.grid.text} genre={current.grid.genre} />
+            </div>
+          ) : null}
           {current.improvisation ? (
             <div aria-labelledby="variante-titre" role="group">
               <p id="variante-titre" className="mt-5 text-[19px] font-bold">
