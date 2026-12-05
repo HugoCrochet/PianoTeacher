@@ -59,7 +59,7 @@ Catalogue filtrable par domaine, niveau, tonalité et durée. Fiche : titre, dom
 
 ### Répertoire
 - **Liste** : bouton « Ajouter un morceau » en haut ; onglets par statut avec compteurs (`En cours`, `À découvrir`, `En pause`, `Terminés`) ; filtre par **genre** ; à partir de 8 morceaux dans l'onglet, recherche (titre ou compositeur, sans accents) et tri (titre, compositeur, difficulté). Bouton « Commencer » / « Reprendre » sur chaque morceau à découvrir ou en pause.
-- **Genre** : seule classification visible — `Baroque`, `Classique`, `Romantique`, `Moderne`, `Musique de film`, `Autre`.
+- **Genre** : seule classification visible ([ADR 0003](adr/0003-genres-hors-classique.md)). Le classique se range par époque — `Baroque`, `Classique`, `Romantique`, `Moderne` — et le reste par style — `Films et jeux vidéo`, `Jazz et tango`, `Musique cubaine`, `Pop et variété`, `Autre`. Le filtre ne montre que les genres présents.
 - **Ajouter un morceau**, trois façons :
   - *Rechercher* une œuvre classique pour clavier (Open Opus — [ADR 0002](adr/0002-recherche-oeuvres-open-opus.md)), en français ou en anglais ; œuvres d'un compositeur ; populaires d'abord. « Choisir » ouvre la fiche pré-remplie (titre traduit, compositeur, genre, lien de recherche IMSLP), seule à l'écran et modifiable.
   - *Suggestions* curées (ajoutées « En cours »).
