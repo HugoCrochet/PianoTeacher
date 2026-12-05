@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { done, fail, type ActionState } from "@/lib/action";
 import { firstError, resultSchema, taskIdSchema } from "@/lib/validation/schemas";
 import { syncCompetencies } from "@/features/curriculum/server/sync";
@@ -37,7 +38,8 @@ async function closeSession(ctx: AppContext): Promise<void> {
     .update({ status: "completed", ended_at: new Date().toISOString(), actual_minutes: minutes })
     .eq("id", session.data.id);
   // Les jours suivants tiennent compte des résultats du jour (retours espacés, BPM).
-  await refreshUpcoming(ctx);
+  // Régénérer le reste de la semaine est long : fait après la réponse, sans faire attendre.
+  after(() => refreshUpcoming(ctx).catch(() => {}));
 }
 
 export async function startSession(): Promise<void> {
@@ -82,7 +84,8 @@ export async function recordResult(_prev: ActionState, formData: FormData): Prom
     });
     if (inserted.error) return fail("Le résultat n'a pas pu être enregistré. Réessaie.");
     await supabase.from("planned_tasks").update({ status: "done" }).eq("id", task.data.id);
-    if (task.data.exercise_id) await syncCompetencies(supabase, user.id);
+    // Statuts des compétences : relit tout l'historique, donc fait après la réponse.
+    if (task.data.exercise_id) after(() => syncCompetencies(supabase, user.id).catch(() => {}));
 
     const remaining = await supabase
       .from("planned_tasks")

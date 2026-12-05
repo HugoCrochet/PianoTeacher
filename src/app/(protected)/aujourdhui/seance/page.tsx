@@ -8,6 +8,7 @@ import { DOMAIN_LABEL } from "@/lib/domain/domains";
 import { loadKeyStatuses } from "@/features/curriculum/server/keys";
 import { ImprovDraw } from "@/features/practice/improv-draw";
 import { SessionDesk } from "@/features/practice/session-desk";
+import { SessionScore } from "@/features/practice/session-score";
 import { SessionStage } from "@/features/practice/session-stage";
 import { finishSession, skipTask } from "@/features/practice/server/actions";
 import { getLogs, getTasks } from "@/features/practice/server/queries";
@@ -76,6 +77,7 @@ export default async function SessionPage() {
             </p>
           ) : null}
           <p>{current.instructions}</p>
+          {current.hasScore && current.pieceId ? <SessionScore pieceId={current.pieceId} title={current.title} /> : null}
           {current.improvisation ? (
             <div aria-labelledby="variante-titre" role="group">
               <p id="variante-titre" className="mt-5 text-[19px] font-bold">

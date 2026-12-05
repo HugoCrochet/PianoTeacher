@@ -24,6 +24,8 @@ export interface TaskView {
   exerciseSlug: string | null;
   exerciseLevel: number | null;
   pieceId: string | null;
+  /** Le morceau a une partition PDF. */
+  hasScore: boolean;
   /** Tonalité imposée par le planner (exercice transposable), sinon celle de l'exercice. */
   keySignature: string | null;
   passageLabel: string | null;
@@ -35,7 +37,7 @@ const TASK_COLUMNS = `
   id, task_date, position, domain, planned_minutes, target_bpm, reason, status, is_user_modified,
   exercise_id, user_repertoire_id, key_signature,
   exercise:exercises ( slug, title, level, objective, instructions, key_signature, key_mode ),
-  piece:user_repertoire ( id, title, composer, current_step ),
+  piece:user_repertoire ( id, title, composer, current_step, pdf_asset_id ),
   passage:piece_passages ( label )
 ` as const;
 
@@ -83,6 +85,7 @@ export async function getTasks(supabase: ServerClient, from: IsoDate, to: IsoDat
       exerciseSlug: t.exercise?.slug ?? null,
       exerciseLevel: t.exercise?.level ?? null,
       pieceId: t.user_repertoire_id,
+      hasScore: Boolean(t.piece?.pdf_asset_id),
       keySignature: key,
       passageLabel: passage,
       improvisation,
