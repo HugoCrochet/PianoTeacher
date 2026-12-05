@@ -52,6 +52,7 @@ Salutation, durée de la séance du jour, série de jours (affichage désactivab
   - **Métronome** : démarre au BPM cible de la tâche (60 par défaut), réglable de 30 à 240, y compris pendant qu'il joue. Il s'arrête quand on passe à la tâche suivante.
   - **Écran allumé** : l'écran ne se met pas en veille tant qu'une séance est affichée (si le navigateur le permet).
   - **Mode pupitre** : agrandit texte et boutons pour lire à distance ; réglage mémorisé sur l'appareil.
+  - **Partition** : sur une tâche de répertoire dont le morceau a un PDF, le bouton « Partition » l'affiche en plein écran par-dessus la séance ; « Revenir à la séance » la referme. Minuteur et métronome continuent pendant la lecture ; rouvrir la partition est immédiat.
 - Programme de la semaine (lundi → dimanche), ouvert depuis Aujourd'hui (« Voir la semaine ») : voir, remplacer, déplacer ou supprimer une tâche. « Régénérer » prévient si des modifications manuelles existent.
 
 ### Exercices
@@ -65,6 +66,9 @@ Catalogue filtrable par domaine, niveau, tonalité et durée. Fiche : titre, dom
   - *Suggestions* curées (ajoutées « En cours »).
   - *Saisie libre* : seul le titre est obligatoire.
 - Champs : titre, compositeur, genre, difficulté estimée, lien, notes ; à l'ajout, « pour plus tard » ou « dès maintenant ».
+- **Parcours** ([ADR 0004](adr/0004-parcours-du-repertoire.md)) : un morceau peut « venir après » un autre (un seul), choisi dans sa fiche ; la fiche affiche « Vient après » et « Prépare ». Une pièce dont la précédente n'est pas terminée n'est pas conseillée (elle reste jouable à tout moment).
+- **Prochaine pièce conseillée** : en tête de l'onglet « À découvrir », jusqu'à 3 pièces avec leurs raisons et un bouton « Commencer ». Calcul déterministe : niveau de référence = difficulté la plus haute des morceaux terminés, sinon en cours, sinon 2. Ordre : (1) suite d'une pièce terminée, (2) difficulté égale au niveau de référence ou un cran au-dessus, puis un cran en dessous, puis plus facile, puis non précisée, puis plus difficile, (3) genre absent des morceaux en cours, (4) difficulté croissante puis titre. Un seul conseil par genre tant que d'autres genres conviennent. À partir de 4 morceaux en cours, un message invite à en terminer ou en mettre un en pause.
+- **Grille d'accords** (optionnelle) : une mesure entre chaque « | ». Affichée sur la fiche et en séance avec une méthode selon le genre : montuno (musique cubaine), accompagnement (jazz et tango), jeu de la grille (autres). La page « Tirage d'improvisation » liste les grilles des morceaux.
 - **Affichage** : difficulté en 5 barres croissantes (texte équivalent pour les lecteurs d'écran) ; pastille verte « Partition » quand un PDF est disponible.
 - **Fiche d'un morceau** : statut modifiable d'un geste en haut ; « Ouvrir la partition » comme action principale ; en bas, repliés et dans cet ordre : modifier la fiche, remplacer ou supprimer la partition, supprimer le morceau ; toute suppression demande une confirmation.
 - **Lecture de la partition dans l'app** : toutes les pages à la suite, ajustées à la largeur, zoom de 75 à 200 %, écran maintenu allumé ; lien « Ouvrir dans un nouvel onglet » pour imprimer ou en cas de souci. Sans partition : bouton « Trouver la partition sur IMSLP » puis import du PDF (jamais de téléchargement automatique).

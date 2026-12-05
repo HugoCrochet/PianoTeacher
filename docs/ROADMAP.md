@@ -18,6 +18,7 @@ Production : https://piano-coach-olive.vercel.app (Vercel `dub1` + Supabase eu-w
 | Répertoire, finitions | Difficulté en barres, pastille « Partition », lecteur de partition intégré (PDF.js), chevron des listes déroulantes corrigé | 14 nov. 2026 |
 | Tirage d'improvisation | Tonalité + 3 ou 4 accords au hasard, limité aux tonalités maîtrisées sauf choix contraire ; page dédiée et bouton en séance | 14 nov. 2026 |
 | Genres hors classique | Films et jeux vidéo, jazz et tango, musique cubaine, pop et variété ; menu « Genre » groupé (époques / styles) | 5 déc. 2026 |
+| Parcours du répertoire | Enchaînements entre pièces, « Prochaine pièce conseillée » expliquée, grilles d'accords avec méthode (montuno, accompagnement) sur la fiche, en séance et dans le tirage d'improvisation | 6 déc. 2026 |
 
 Tous les critères automatisables de ces étapes sont couverts par les tests (unitaires, RLS, navigateur) et la CI passe sur `main`.
 
@@ -33,12 +34,12 @@ Tous les critères automatisables de ces étapes sont couverts par les tests (un
 
 ### Fin de la phase A — Au piano
 1. **Installable sur l'écran d'accueil** (PWA : manifeste, icône, plein écran ; pas de mode hors ligne).
-2. **Partition depuis la séance** : bouton « Ouvrir la partition » sur une tâche de répertoire qui a un PDF.
-3. **Réactivité** : retour immédiat au clic sur les résultats, requêtes regroupées sur les pages les plus lentes.
+2. ~~**Partition depuis la séance**~~ : livré le 5 déc. 2026 (bouton « Partition », plein écran par-dessus la séance).
+3. **Réactivité** : retour immédiat au clic sur les résultats, requêtes regroupées sur les pages les plus lentes. *Fait le 5 déc. 2026 : compétences et régénération de la semaine calculées après la réponse ; reste à mesurer les pages en production.*
 
 **Fini quand**
 - [ ] L'app s'ajoute à l'écran d'accueil de l'iPad et s'ouvre en plein écran, avec son icône.
-- [ ] Une tâche de répertoire avec partition l'ouvre en un geste, sans quitter la séance.
+- [x] Une tâche de répertoire avec partition l'ouvre en un geste, sans quitter la séance.
 - [ ] Valider un résultat donne un retour visuel immédiat ; aucune page privée ne dépasse ~1 s en production (mesuré).
 
 ### Phase D — Fiabilité à coût nul
