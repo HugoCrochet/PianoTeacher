@@ -70,6 +70,10 @@ describe("outils", () => {
     expect(genreOf("classical", null)).toBe("other");
     expect(genreColumns("baroque")).toEqual({ style: "classical", period: "baroque" });
     expect(genreColumns("film")).toEqual({ style: "film", period: null });
+    expect(genreOf("cuban", null)).toBe("cuban");
+    expect(genreOf("jazz", "romantic")).toBe("jazz");
+    expect(genreOf("inconnu", null)).toBe("other");
+    expect(genreColumns("pop")).toEqual({ style: "pop", period: null });
     for (const g of GENRES) expect(genreOf(genreColumns(g).style, genreColumns(g).period)).toBe(g);
   });
 

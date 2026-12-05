@@ -50,12 +50,6 @@ export const PIECE_STATUS_LABEL: Record<PieceStatus, string> = {
   completed: "Terminé",
 };
 
-export type Style = "classical" | "film" | "other";
-export const STYLE_LABEL: Record<Style, string> = {
-  classical: "Classique",
-  film: "Musique de film",
-  other: "Autre",
-};
 
 export type SourceType = "original" | "public_domain" | "reference" | "user_upload";
 export const SOURCE_LABEL: Record<SourceType, string> = {

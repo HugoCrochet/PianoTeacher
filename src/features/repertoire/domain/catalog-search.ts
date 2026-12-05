@@ -41,15 +41,24 @@ export function periodFromEpoch(epoch: string | null | undefined, composer = "")
 
 /* ---------------------------------------------------------------------------
  * Genre : la seule classification montrée à l'utilisateur.
- * En base : `style` (classical / film / other) + `period` (courant, pour le classique).
+ * En base : `style` + `period`. Le classique se range par époque (`period`) ;
+ * les autres styles n'ont pas d'époque.
  * ------------------------------------------------------------------------- */
 
-export const GENRES = [...PERIODS, "film", "other"] as const;
+/** Styles hors classique, dans l'ordre d'affichage. */
+export const STYLES = ["film", "jazz", "cuban", "pop"] as const;
+export type OtherStyle = (typeof STYLES)[number];
+export type Style = "classical" | OtherStyle | "other";
+
+export const GENRES = [...PERIODS, ...STYLES, "other"] as const;
 export type Genre = (typeof GENRES)[number];
 
 export const GENRE_LABEL: Record<Genre, string> = {
   ...PERIOD_LABEL,
-  film: "Musique de film",
+  film: "Films et jeux vidéo",
+  jazz: "Jazz et tango",
+  cuban: "Musique cubaine",
+  pop: "Pop et variété",
   other: "Autre",
 };
 
@@ -57,15 +66,18 @@ export function isGenre(value: unknown): value is Genre {
   return typeof value === "string" && (GENRES as readonly string[]).includes(value);
 }
 
+function isOtherStyle(value: unknown): value is OtherStyle {
+  return typeof value === "string" && (STYLES as readonly string[]).includes(value);
+}
+
 export function genreOf(style: string, period: string | null): Genre {
-  if (style === "film") return "film";
+  if (isOtherStyle(style)) return style;
   return style === "classical" && isPeriod(period) ? period : "other";
 }
 
-export function genreColumns(genre: Genre): { style: "classical" | "film" | "other"; period: Period | null } {
-  if (genre === "film") return { style: "film", period: null };
-  if (genre === "other") return { style: "other", period: null };
-  return { style: "classical", period: genre };
+export function genreColumns(genre: Genre): { style: Style; period: Period | null } {
+  if (isPeriod(genre)) return { style: "classical", period: genre };
+  return { style: genre, period: null };
 }
 
 /* ---------------------------------------------------------------------------

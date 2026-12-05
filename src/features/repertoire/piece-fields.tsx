@@ -1,6 +1,6 @@
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { PIECE_STATUS_LABEL } from "@/lib/domain/domains";
-import { GENRE_LABEL, type Genre } from "./domain/catalog-search";
+import { GENRE_LABEL, PERIODS, STYLES, type Genre } from "./domain/catalog-search";
 
 export interface PieceValues {
   title: string;
@@ -33,11 +33,20 @@ export function PieceFields({ values, withStatus = false }: { values?: Partial<P
       <div>
         <Label htmlFor="genre">Genre</Label>
         <Select id="genre" name="genre" defaultValue={values?.genre ?? "other"}>
-          {Object.entries(GENRE_LABEL).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+          <optgroup label="Classique, par époque">
+            {PERIODS.map((g) => (
+              <option key={g} value={g}>
+                {GENRE_LABEL[g]}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Autres styles">
+            {[...STYLES, "other" as const].map((g) => (
+              <option key={g} value={g}>
+                {GENRE_LABEL[g]}
+              </option>
+            ))}
+          </optgroup>
         </Select>
       </div>
       <div>
